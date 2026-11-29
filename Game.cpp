@@ -1,5 +1,4 @@
 #include "Game.h"
-#include "Constants.h"
 #include <iostream>
 
 bool InitGame(Game& game) {
@@ -13,43 +12,25 @@ bool InitGame(Game& game) {
         return false;
     }
 
-    game.window = SDL_CreateWindow(
-        WINDOW_TITLE,
-        SDL_WINDOWPOS_CENTERED,
-        SDL_WINDOWPOS_CENTERED,
-        SCREEN_WIDTH,
-        SCREEN_HEIGHT,
-        0
-    );
-    if (game.window == nullptr) {
-        std::cout << "Ошибка создания окна: " << SDL_GetError() << std::endl;
-        return false;
-    }
+    game.window = SDL_CreateWindow("Leafbound", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_SHOWN);
+    if (game.window == nullptr) return false;
 
     game.renderer = SDL_CreateRenderer(game.window, -1, SDL_RENDERER_ACCELERATED);
-    if (game.renderer == nullptr) {
-        std::cout << "Ошибка создания рендера: " << SDL_GetError() << std::endl;
-        return false;
-    }
+    if (game.renderer == nullptr) return false;
 
     game.bgTexture = IMG_LoadTexture(game.renderer, "assets/middleground.png");
-    if (game.bgTexture == nullptr) {
-        std::cout << "Ошибка загрузки фона: " << IMG_GetError() << std::endl;
-    }
-
     game.ladderTexture = IMG_LoadTexture(game.renderer, "assets/ladder.png");
-    if (game.ladderTexture == nullptr) {
-        std::cout << "Ошибка загрузки лестницы: " << IMG_GetError() << std::endl;
-    }
 
     InitPlayer(game.player, game.renderer);
+    InitEnemies(game.enemies, game.slugTexture, game.renderer);
+
+
     game.running = true;
     return true;
 }
 
 void RunGame(Game& game) {
     SDL_Event event;
-    const Uint8* state = SDL_GetKeyboardState(NULL);
 
     while (game.running) {
         while (SDL_PollEvent(&event)) {
@@ -58,11 +39,13 @@ void RunGame(Game& game) {
             }
         }
 
+        const Uint8* state = SDL_GetKeyboardState(NULL);
         UpdatePlayer(game.player, state, game.ladderRect);
+        UpdateEnemies(game.enemies, game.player);
+
 
         int leftMargin = 200;
         int rightMargin = SCREEN_WIDTH - 300;
-
         int playerScreenX = game.player.destRect.x - game.camera.x;
 
         if (playerScreenX > rightMargin) {
@@ -90,34 +73,29 @@ void RunGame(Game& game) {
             SDL_RenderCopy(game.renderer, game.ladderTexture, nullptr, &renderLadder);
         }
 
+        RenderEnemies(game.enemies, game.slugTexture, game.renderer, game.camera);
+
         RenderPlayer(game.player, game.renderer, game.camera);
+
+        for (int i = 0; i < game.player.hp; i++) {
+            SDL_Rect heartRect = { 20 + i * 35, 20, 25, 25 };
+            SDL_SetRenderDrawColor(game.renderer, 220, 40, 40, 255);
+            SDL_RenderFillRect(game.renderer, &heartRect);
+        }
 
         SDL_RenderPresent(game.renderer);
         SDL_Delay(16);
     }
 }
 
-
 void CleanupGame(Game& game) {
+    if (game.slugTexture != nullptr) SDL_DestroyTexture(game.slugTexture);
     DestroyPlayer(game.player);
-
-    if (game.ladderTexture != nullptr) {
-        SDL_DestroyTexture(game.ladderTexture);
-        game.ladderTexture = nullptr;
-    }
-    if (game.bgTexture != nullptr) {
-        SDL_DestroyTexture(game.bgTexture);
-        game.bgTexture = nullptr;
-    }
-    if (game.renderer != nullptr) {
-        SDL_DestroyRenderer(game.renderer);
-        game.renderer = nullptr;
-    }
-    if (game.window != nullptr) {
-        SDL_DestroyWindow(game.window);
-        game.window = nullptr;
-    }
-
+    if (game.ladderTexture != nullptr) SDL_DestroyTexture(game.ladderTexture);
+    if (game.bgTexture != nullptr) SDL_DestroyTexture(game.bgTexture);
+    if (game.renderer != nullptr) SDL_DestroyRenderer(game.renderer);
+    if (game.window != nullptr) SDL_DestroyWindow(game.window);
     IMG_Quit();
     SDL_Quit();
 }
+

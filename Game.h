@@ -2,6 +2,8 @@
 #include <SDL.h>
 #include <SDL_image.h>
 #include "Player.h"
+#include "Enemy.h"
+#include <vector>
 
 struct Game {
     SDL_Window* window = nullptr;
@@ -9,10 +11,14 @@ struct Game {
     SDL_Texture* bgTexture = nullptr;
     SDL_Texture* ladderTexture = nullptr;
     SDL_Rect ladderRect = { 350, 420, 160, 180 };
-    SDL_Rect camera = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT };
-    
     Player player;
+    Enemy snail;
     bool running = false;
+    SDL_Rect camera = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT };
+
+    SDL_Texture* slugTexture = nullptr;
+    std::vector<Enemy> enemies;
+
 };
 
 bool InitGame(Game& game);
