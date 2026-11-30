@@ -6,9 +6,8 @@ void InitEnemies(std::vector<Enemy>& enemies, SDL_Texture*& slugTex, SDL_Texture
     beeTex = IMG_LoadTexture(renderer, "assets/bee.png");
 
     int spawns[][3] = {
-        { 650,  150, 1 },
-        { 1200, 220, 2 },
-        { 1950, 180, 1 }
+        { 650,  150, 1 }
+
     };
 
     for (auto& s : spawns) {
@@ -24,7 +23,7 @@ void InitEnemies(std::vector<Enemy>& enemies, SDL_Texture*& slugTex, SDL_Texture
     bee.type = EnemyType::Bee;
     bee.startX = 900;
     bee.startY = GROUND_Y - 60;
-    bee.destRect = { bee.startX, bee.startY, 64, 48 };
+    bee.destRect = { bee.startX, bee.startY, 104, 88 };
     bee.patrolRange = 220;
     bee.speed = 3;
     enemies.push_back(bee);
