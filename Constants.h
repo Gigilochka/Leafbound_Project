@@ -46,6 +46,15 @@ const int CLIMB_SPEED = 3;
 // Настройка экрана
 const int LEVEL_WIDTH = 4000;
 
+//Настройка пчелы
+const int BEE_WIDTH = 64;
+const int BEE_HEIGHT = 64;
+const int BEE_SPEED = 3;
+const int BEE_PATROL_RANGE = 250;
+const int SPRITE_BEE_COUNT = 4;
+const int ANIMATION_BEE_SPEED = 100;
+const int PLAYER_INVULN_TIME = 90;
+
 
 
 

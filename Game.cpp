@@ -24,7 +24,7 @@ bool InitGame(Game& game) {
     game.carrotTexture = IMG_LoadTexture(game.renderer, "assets/carrot.png");
 
     InitPlayer(game.player, game.renderer);
-    InitEnemies(game.enemies, game.slugTexture, game.renderer);
+    InitEnemies(game.enemies, game.slugTexture, game.beeTex, game.renderer);
 
     game.running = true;
     return true;
@@ -88,7 +88,7 @@ static MenuAction RunLevel(Game& game) {
             SDL_RenderCopy(game.renderer, game.ladderTexture, nullptr, &renderLadder);
         }
 
-        RenderEnemies(game.enemies, game.slugTexture, game.renderer, game.camera);
+        RenderEnemies(game.enemies, game.slugTexture, game.beeTex, game.renderer, game.camera);
         RenderPlayer(game.player, game.renderer, game.camera);
 
         if (game.carrotTexture != nullptr) {
@@ -163,6 +163,7 @@ void RunGame(Game& game) {
 void CleanupGame(Game& game) {
     if (game.carrotTexture != nullptr) SDL_DestroyTexture(game.carrotTexture);
     if (game.slugTexture != nullptr) SDL_DestroyTexture(game.slugTexture);
+    if (game.beeTex != nullptr) SDL_DestroyTexture(game.beeTex);
     DestroyPlayer(game.player);
     if (game.ladderTexture != nullptr) SDL_DestroyTexture(game.ladderTexture);
     if (game.bgTexture != nullptr) SDL_DestroyTexture(game.bgTexture);

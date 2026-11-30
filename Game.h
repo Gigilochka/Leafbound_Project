@@ -18,6 +18,7 @@ struct Game {
     SDL_Texture* carrotTexture = nullptr;
 
     SDL_Texture* slugTexture = nullptr;
+    SDL_Texture* beeTex = nullptr;
     std::vector<Enemy> enemies;
 
 };
