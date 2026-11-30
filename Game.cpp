@@ -1,6 +1,7 @@
 #include "Game.h"
 #include <iostream>
 #include "Menu.h"
+#include <string>
 
 bool InitGame(Game& game) {
     if (SDL_Init(SDL_INIT_VIDEO) < 0) {
@@ -22,6 +23,15 @@ bool InitGame(Game& game) {
     game.bgTexture = IMG_LoadTexture(game.renderer, "assets/middleground.png");
     game.ladderTexture = IMG_LoadTexture(game.renderer, "assets/ladder.png");
     game.carrotTexture = IMG_LoadTexture(game.renderer, "assets/carrot.png");
+    game.starTexture = IMG_LoadTexture(game.renderer, "assets/star.png");
+    if (game.starTexture == nullptr) {
+        std::cout << IMG_GetError() << std::endl;
+        return false;
+    }
+    game.stars.emplace_back(200, 500);
+    game.stars.emplace_back(400, 350);
+    game.stars.emplace_back(600, 500);
+    game.starCount = 0;
 
     InitPlayer(game.player, game.renderer);
     InitEnemies(game.enemies, game.slugTexture, game.renderer);
@@ -50,10 +60,18 @@ static MenuAction RunLevel(Game& game) {
                 }
             }
         }
+        for (Star& star : game.stars) {
+            star.Update();
+        }
 
         const Uint8* state = SDL_GetKeyboardState(NULL);
         UpdatePlayer(game.player, state, game.ladderRect);
         UpdateEnemies(game.enemies, game.player);
+        for (Star& star : game.stars) {
+            if (star.Collect(game.player.destRect)) {
+                game.starCount++;
+            }
+        }
         
         if (game.player.hp <= 0) {
             return ShowGameOver(game);
@@ -87,7 +105,9 @@ static MenuAction RunLevel(Game& game) {
             renderLadder.x -= game.camera.x;
             SDL_RenderCopy(game.renderer, game.ladderTexture, nullptr, &renderLadder);
         }
-
+        for (Star& star : game.stars) {
+            star.Render(game.renderer, game.starTexture, game.camera);
+        }
         RenderEnemies(game.enemies, game.slugTexture, game.renderer, game.camera);
         RenderPlayer(game.player, game.renderer, game.camera);
 
@@ -103,7 +123,45 @@ static MenuAction RunLevel(Game& game) {
                 SDL_RenderCopy(game.renderer, game.carrotTexture, &srcCarrot, &dstCarrot);
             }
         }
+        if (game.starTexture != nullptr) {
+            int totalW = 0, totalH = 0;
 
+            SDL_QueryTexture(game.starTexture,
+                NULL, NULL, &totalW, &totalH);
+
+            int frameW = totalW / 6;
+            int frame = (SDL_GetTicks() / 120) % 6;
+
+            SDL_Rect srcStar = {
+                frame * frameW, 0, frameW, totalH
+            };
+
+            SDL_Rect panel = {
+                SCREEN_WIDTH - 170, 15, 150, 65
+            };
+
+            SDL_SetRenderDrawColor(
+                game.renderer, 25, 80, 55, 255);
+
+            SDL_RenderFillRect(game.renderer, &panel);
+
+            SDL_SetRenderDrawColor(
+                game.renderer, 220, 230, 180, 255);
+
+            SDL_RenderDrawRect(game.renderer, &panel);
+
+            SDL_Rect dstStar = {
+                SCREEN_WIDTH - 160, 22, 50, 50
+            };
+
+            SDL_RenderCopy(game.renderer,
+                game.starTexture, &srcStar, &dstStar);
+            std::wstring score =
+                L"×" + std::to_wstring(game.starCount);
+
+            DrawText(game.renderer, score.c_str(),
+                SCREEN_WIDTH - 65, 47, 80, 5);
+        }
         SDL_RenderPresent(game.renderer);
         SDL_Delay(16);
     }
