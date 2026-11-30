@@ -3,6 +3,7 @@
 #include <SDL_image.h>
 #include "Player.h"
 #include "Enemy.h"
+#include "Star.h"
 #include <vector>
 
 struct Game {
@@ -20,6 +21,9 @@ struct Game {
     SDL_Texture* slugTexture = nullptr;
     SDL_Texture* beeTex = nullptr;
     std::vector<Enemy> enemies;
+    std::vector<Star> stars;
+    SDL_Texture* starTexture = nullptr;
+    int starCount = 0;
 
 };
 
