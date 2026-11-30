@@ -15,6 +15,7 @@ struct Game {
     Enemy snail;
     bool running = false;
     SDL_Rect camera = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT };
+    SDL_Texture* carrotTexture = nullptr;
 
     SDL_Texture* slugTexture = nullptr;
     std::vector<Enemy> enemies;

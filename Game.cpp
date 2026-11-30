@@ -20,10 +20,10 @@ bool InitGame(Game& game) {
 
     game.bgTexture = IMG_LoadTexture(game.renderer, "assets/middleground.png");
     game.ladderTexture = IMG_LoadTexture(game.renderer, "assets/ladder.png");
+    game.carrotTexture = IMG_LoadTexture(game.renderer, "assets/carrot.png");
 
     InitPlayer(game.player, game.renderer);
     InitEnemies(game.enemies, game.slugTexture, game.renderer);
-
 
     game.running = true;
     return true;
@@ -42,7 +42,6 @@ void RunGame(Game& game) {
         const Uint8* state = SDL_GetKeyboardState(NULL);
         UpdatePlayer(game.player, state, game.ladderRect);
         UpdateEnemies(game.enemies, game.player);
-
 
         int leftMargin = 200;
         int rightMargin = SCREEN_WIDTH - 300;
@@ -74,13 +73,19 @@ void RunGame(Game& game) {
         }
 
         RenderEnemies(game.enemies, game.slugTexture, game.renderer, game.camera);
-
         RenderPlayer(game.player, game.renderer, game.camera);
 
-        for (int i = 0; i < game.player.hp; i++) {
-            SDL_Rect heartRect = { 20 + i * 35, 20, 25, 25 };
-            SDL_SetRenderDrawColor(game.renderer, 220, 40, 40, 255);
-            SDL_RenderFillRect(game.renderer, &heartRect);
+        if (game.carrotTexture != nullptr) {
+            int totalW = 0, totalH = 0;
+            SDL_QueryTexture(game.carrotTexture, NULL, NULL, &totalW, &totalH);
+            int frameW = totalW / 4;
+            int frame = (SDL_GetTicks() / 180) % 4;
+            SDL_Rect srcCarrot = { frame * frameW, 0, frameW, totalH };
+
+            for (int i = 0; i < game.player.hp; i++) {
+                SDL_Rect dstCarrot = { 20 + i * 40, 20, frameW * 2, totalH * 2 };
+                SDL_RenderCopy(game.renderer, game.carrotTexture, &srcCarrot, &dstCarrot);
+            }
         }
 
         SDL_RenderPresent(game.renderer);
@@ -89,6 +94,7 @@ void RunGame(Game& game) {
 }
 
 void CleanupGame(Game& game) {
+    if (game.carrotTexture != nullptr) SDL_DestroyTexture(game.carrotTexture);
     if (game.slugTexture != nullptr) SDL_DestroyTexture(game.slugTexture);
     DestroyPlayer(game.player);
     if (game.ladderTexture != nullptr) SDL_DestroyTexture(game.ladderTexture);
@@ -98,4 +104,3 @@ void CleanupGame(Game& game) {
     IMG_Quit();
     SDL_Quit();
 }
-
