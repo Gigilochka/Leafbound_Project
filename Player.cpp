@@ -9,9 +9,8 @@ void InitPlayer(Player& player, SDL_Renderer* renderer) {
 }
 
 void UpdatePlayer(Player& player, const Uint8* state, const SDL_Rect& ladderRect) {
-    player.isMoving = false;
-
     if (player.invulnTimer > 0) player.invulnTimer--;
+    player.isMoving = false;
 
     UpdatePlayerClimbing(player, state, ladderRect);
     if (!player.isClimbing) {
@@ -32,10 +31,9 @@ void UpdatePlayer(Player& player, const Uint8* state, const SDL_Rect& ladderRect
 }
 
 void RenderPlayer(const Player& player, SDL_Renderer* renderer, const SDL_Rect& camera) {
-    SDL_Texture* tex = player.idleTexture;
-
     if (player.invulnTimer > 0 && (player.invulnTimer / 5) % 2 == 0) return;
 
+    SDL_Texture* tex = player.idleTexture;
     if (player.isClimbing) tex = player.climbTexture;
     else if (!player.isGrounded) tex = (player.velocityY < 0) ? player.jumpTexture : player.fallTexture;
     else if (player.isMoving) tex = player.skipTexture;

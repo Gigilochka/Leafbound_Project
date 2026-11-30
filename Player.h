@@ -25,13 +25,11 @@ struct Player {
 
     float velocityY = 0.0f;
     bool isGrounded = true;
-
     bool canDoubleJump = false;
     bool jumpPressedLastFrame = false;
 
     int hp = 3;
     int invulnTimer = 0;
-
 };
 
 void InitPlayer(Player& player, SDL_Renderer* renderer);

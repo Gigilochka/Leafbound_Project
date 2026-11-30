@@ -19,7 +19,7 @@ bool InitGame(Game& game) {
     if (game.renderer == nullptr) return false;
 
     game.bgTexture = IMG_LoadTexture(game.renderer, "assets/middleground.png");
-    game.ladderTexture = IMG_LoadTexture(game.renderer, "assets/ladder.png");
+    game.houseTexture = IMG_LoadTexture(game.renderer, "assets/house.png");
     game.carrotTexture = IMG_LoadTexture(game.renderer, "assets/carrot.png");
 
     InitPlayer(game.player, game.renderer);
@@ -66,10 +66,10 @@ void RunGame(Game& game) {
             SDL_RenderCopyEx(game.renderer, game.bgTexture, nullptr, &bgRect, 0.0, NULL, bgFlip);
         }
 
-        if (game.ladderTexture != nullptr) {
-            SDL_Rect renderLadder = game.ladderRect;
-            renderLadder.x -= game.camera.x;
-            SDL_RenderCopy(game.renderer, game.ladderTexture, nullptr, &renderLadder);
+        if (game.houseTexture != nullptr) {
+            SDL_Rect renderHouse = game.houseRect;
+            renderHouse.x -= game.camera.x;
+            SDL_RenderCopyEx(game.renderer, game.houseTexture, nullptr, &renderHouse, 0.0, NULL, SDL_FLIP_HORIZONTAL);
         }
 
         RenderEnemies(game.enemies, game.slugTexture, game.renderer, game.camera);
@@ -97,7 +97,7 @@ void CleanupGame(Game& game) {
     if (game.carrotTexture != nullptr) SDL_DestroyTexture(game.carrotTexture);
     if (game.slugTexture != nullptr) SDL_DestroyTexture(game.slugTexture);
     DestroyPlayer(game.player);
-    if (game.ladderTexture != nullptr) SDL_DestroyTexture(game.ladderTexture);
+    if (game.houseTexture != nullptr) SDL_DestroyTexture(game.houseTexture);
     if (game.bgTexture != nullptr) SDL_DestroyTexture(game.bgTexture);
     if (game.renderer != nullptr) SDL_DestroyRenderer(game.renderer);
     if (game.window != nullptr) SDL_DestroyWindow(game.window);
