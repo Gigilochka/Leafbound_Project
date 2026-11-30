@@ -1,5 +1,6 @@
 #include "Game.h"
 #include <iostream>
+#include "Menu.h"
 
 bool InitGame(Game& game) {
     if (SDL_Init(SDL_INIT_VIDEO) < 0) {
@@ -29,19 +30,34 @@ bool InitGame(Game& game) {
     return true;
 }
 
-void RunGame(Game& game) {
+static MenuAction RunLevel(Game& game) {
     SDL_Event event;
 
     while (game.running) {
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_QUIT) {
-                game.running = false;
+                return MenuAction::Exit;
+            }
+
+            if (event.type == SDL_KEYDOWN &&
+                event.key.repeat == 0 &&
+                event.key.keysym.sym == SDLK_ESCAPE) {
+
+                MenuAction action = ShowPauseMenu(game);
+
+                if (action != MenuAction::Continue) {
+                    return action;
+                }
             }
         }
 
         const Uint8* state = SDL_GetKeyboardState(NULL);
         UpdatePlayer(game.player, state, game.ladderRect);
         UpdateEnemies(game.enemies, game.player);
+        
+        if (game.player.hp <= 0) {
+            return ShowGameOver(game);
+        }
 
         int leftMargin = 200;
         int rightMargin = SCREEN_WIDTH - 300;
@@ -91,8 +107,59 @@ void RunGame(Game& game) {
         SDL_RenderPresent(game.renderer);
         SDL_Delay(16);
     }
+    return MenuAction::Exit;
 }
+void RunGame(Game& game) {
+    bool needReset = false;
 
+    MenuAction action = ShowMainMenu(game);
+
+    while (game.running &&
+        action != MenuAction::Exit) {
+
+        // Возвращение в главное меню
+        if (action == MenuAction::MainMenu) {
+            action = ShowMainMenu(game);
+            continue;
+        }
+
+        // Перезапуск уровня
+        if (needReset) {
+            bool fullscreen =
+                (SDL_GetWindowFlags(game.window) &
+                    SDL_WINDOW_FULLSCREEN) != 0;
+
+            CleanupGame(game);
+
+            game = Game{};
+
+            if (!InitGame(game)) {
+                game.running = false;
+                return;
+            }
+
+            if (fullscreen) {
+                SDL_SetWindowFullscreen(
+                    game.window,
+                    SDL_WINDOW_FULLSCREEN_DESKTOP
+                );
+            }
+
+            SDL_RenderSetLogicalSize(
+                game.renderer,
+                SCREEN_WIDTH,
+                SCREEN_HEIGHT
+            );
+        }
+
+        // Запуск игрового уровня
+        action = RunLevel(game);
+
+        needReset = true;
+    }
+
+    game.running = false;
+}
 void CleanupGame(Game& game) {
     if (game.carrotTexture != nullptr) SDL_DestroyTexture(game.carrotTexture);
     if (game.slugTexture != nullptr) SDL_DestroyTexture(game.slugTexture);
