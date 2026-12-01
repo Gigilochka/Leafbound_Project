@@ -459,3 +459,67 @@ MenuAction ShowGameOver(Game& game) {
 
         return MenuAction::Exit;
 }
+
+MenuAction ShowWinMenu(Game& game) {
+    int selected = 0;
+    const wchar_t* items[3] = { L"ПОВТОРИТЬ", L"ГЛАВНОЕ МЕНЮ", L"ВЫХОД" };
+    SDL_Event event;
+
+    while (game.running) {
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_QUIT) return MenuAction::Exit;
+            if (event.type == SDL_KEYDOWN && event.key.repeat == 0) {
+                switch (event.key.keysym.sym) {
+                case SDLK_UP:
+                case SDLK_w:
+                    selected = (selected + 2) % 3;
+                    break;
+                case SDLK_DOWN:
+                case SDLK_s:
+                    selected = (selected + 1) % 3;
+                    break;
+                case SDLK_RETURN:
+                case SDLK_SPACE:
+                    if (selected == 0) return MenuAction::Play;
+                    if (selected == 1) return MenuAction::MainMenu;
+                    return MenuAction::Exit;
+                }
+            }
+        }
+
+        SDL_SetRenderDrawBlendMode(game.renderer, SDL_BLENDMODE_BLEND);
+        SDL_SetRenderDrawColor(game.renderer, 0, 0, 0, 140);
+        SDL_RenderFillRect(game.renderer, nullptr);
+
+        SDL_Rect box = { 35, 65, SCREEN_WIDTH - 70, SCREEN_HEIGHT - 130 };
+        SDL_SetRenderDrawColor(game.renderer, 18, 52, 34, 245);
+        SDL_RenderFillRect(game.renderer, &box);
+        SDL_SetRenderDrawColor(game.renderer, 175, 195, 130, 255);
+        SDL_RenderDrawRect(game.renderer, &box);
+
+        DrawText(game.renderer, L"ВЫ ПОБЕДИЛИ!", SCREEN_WIDTH / 2, 110, 420, 8);
+        DrawText(game.renderer, L"ВСЕ ЗВЁЗДЫ СОБРАНЫ", SCREEN_WIDTH / 2, 155, 290, 4);
+
+        for (int i = 0; i < 3; i++) {
+            SDL_Rect btn = { 85, 195 + i * 75, SCREEN_WIDTH - 170, 55 };
+            if (i == selected) {
+                SDL_SetRenderDrawColor(game.renderer, 115, 155, 65, 255);
+                SDL_RenderFillRect(game.renderer, &btn);
+            }
+            else {
+                SDL_SetRenderDrawColor(game.renderer, 35, 75, 48, 255);
+                SDL_RenderFillRect(game.renderer, &btn);
+            }
+            SDL_SetRenderDrawColor(game.renderer, 175, 195, 130, 255);
+            SDL_RenderDrawRect(game.renderer, &btn);
+
+            DrawText(game.renderer, items[i], SCREEN_WIDTH / 2, btn.y + 27, 260, 5);
+        }
+
+        DrawText(game.renderer, L"СТРЕЛКИ - ENTER", SCREEN_WIDTH / 2, 505, 230, 4);
+
+        SDL_RenderPresent(game.renderer);
+        SDL_Delay(16);
+    }
+    return MenuAction::Exit;
+}

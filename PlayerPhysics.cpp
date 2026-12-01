@@ -48,7 +48,7 @@ void UpdatePlayerClimbing(Player& player, const Uint8* state, const SDL_Rect& la
     }
 }
 
-void UpdatePlayerMovement(Player& player, const Uint8* state, const SDL_Rect& ladderRect) {
+void UpdatePlayerMovement(Player& player, const Uint8* state, const SDL_Rect& ladderRect, const std::vector<SDL_Rect>& solids) {
     int prevBottom = player.destRect.y + player.destRect.h;
 
     bool jumpKeyDown = state[SDL_SCANCODE_W] || state[SDL_SCANCODE_SPACE];
@@ -72,20 +72,36 @@ void UpdatePlayerMovement(Player& player, const Uint8* state, const SDL_Rect& la
 
     int currBottom = player.destRect.y + player.destRect.h;
     int centerX = player.destRect.x + player.destRect.w / 2;
-    bool overPlatform = (centerX >= ladderRect.x && centerX <= ladderRect.x + ladderRect.w);
+    bool overLadderTop = (centerX >= ladderRect.x && centerX <= ladderRect.x + ladderRect.w);
 
-    if (player.velocityY >= 0 && overPlatform && prevBottom <= ladderRect.y + 12 && currBottom >= ladderRect.y) {
-        player.destRect.y = ladderRect.y - player.destRect.h;
-        player.velocityY = 0.0f;
-        player.isGrounded = true;
+    bool landedOnSolid = false;
+    if (player.velocityY >= 0) {
+        for (const SDL_Rect& s : solids) {
+            bool overSolid = (player.destRect.x + player.destRect.w - 20 > s.x) && (player.destRect.x + 20 < s.x + s.w);
+            if (overSolid && prevBottom <= s.y + 14 && currBottom >= s.y) {
+                player.destRect.y = s.y - player.destRect.h;
+                player.velocityY = 0.0f;
+                player.isGrounded = true;
+                landedOnSolid = true;
+                break;
+            }
+        }
     }
-    else if (player.destRect.y >= GROUND_Y) {
-        player.destRect.y = GROUND_Y;
-        player.velocityY = 0.0f;
-        player.isGrounded = true;
-    }
-    else {
-        player.isGrounded = false;
+
+    if (!landedOnSolid) {
+        if (player.velocityY >= 0 && overLadderTop && prevBottom <= ladderRect.y + 12 && currBottom >= ladderRect.y) {
+            player.destRect.y = ladderRect.y - player.destRect.h;
+            player.velocityY = 0.0f;
+            player.isGrounded = true;
+        }
+        else if (player.destRect.y >= GROUND_Y) {
+            player.destRect.y = GROUND_Y;
+            player.velocityY = 0.0f;
+            player.isGrounded = true;
+        }
+        else {
+            player.isGrounded = false;
+        }
     }
 
     SDL_RendererFlip oldFlip = player.flip;

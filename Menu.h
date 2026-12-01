@@ -20,6 +20,11 @@ MenuAction ShowPauseMenu(Game& game);
 
 // Экран поражения
 MenuAction ShowGameOver(Game& game);
+
+// Экран победы
+MenuAction ShowGameOver(Game& game);
+MenuAction ShowWinMenu(Game& game);
+
 // Отрисовка текста по центру
 void DrawText(SDL_Renderer* renderer,
     const wchar_t* text,

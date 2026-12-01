@@ -8,14 +8,14 @@ void InitPlayer(Player& player, SDL_Renderer* renderer) {
     player.srcRect = { 0, 0, IDLE_FRAME_W, IDLE_FRAME_H };
 }
 
-void UpdatePlayer(Player& player, const Uint8* state, const SDL_Rect& ladderRect) {
+void UpdatePlayer(Player& player, const Uint8* state, const SDL_Rect& ladderRect, const std::vector<SDL_Rect>& solids) {
     player.isMoving = false;
 
     if (player.invulnTimer > 0) player.invulnTimer--;
 
     UpdatePlayerClimbing(player, state, ladderRect);
     if (!player.isClimbing) {
-        UpdatePlayerMovement(player, state, ladderRect);
+        UpdatePlayerMovement(player, state, ladderRect, solids);
     }
 
     if (player.destRect.x <= SCREEN_MARGIN) {

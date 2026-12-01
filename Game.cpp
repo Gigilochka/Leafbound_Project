@@ -23,30 +23,65 @@ bool InitGame(Game& game) {
     game.bgTexture = IMG_LoadTexture(game.renderer, "assets/middleground.png");
     game.houseTexture = IMG_LoadTexture(game.renderer, "assets/house.png");
     game.treeTexture = IMG_LoadTexture(game.renderer, "assets/tree.png");
+    game.ladderTexture = IMG_LoadTexture(game.renderer, "assets/ladder.png");
+    game.leftPlatTexture = IMG_LoadTexture(game.renderer, "assets/left_platform.png");
+    game.midPlatTexture = IMG_LoadTexture(game.renderer, "assets/platform.png");
+    game.rightPlatTexture = IMG_LoadTexture(game.renderer, "assets/right_platform.png");
+    game.blockTexture = IMG_LoadTexture(game.renderer, "assets/block.png");
     game.carrotTexture = IMG_LoadTexture(game.renderer, "assets/carrot.png");
     game.hurtTexture = IMG_LoadTexture(game.renderer, "assets/hurt.png");
     game.starTexture = IMG_LoadTexture(game.renderer, "assets/star.png");
+
     if (game.starTexture == nullptr) {
         std::cout << IMG_GetError() << std::endl;
         return false;
     }
 
+    int groundBottom = GROUND_Y + PLAYER_HEIGHT;
+
     game.treeRects = {
-        { 620,  GROUND_Y + PLAYER_HEIGHT - 290, 220, 290 },
-        { 1180, GROUND_Y + PLAYER_HEIGHT - 330, 250, 330 },
-        { 1650, GROUND_Y + PLAYER_HEIGHT - 280, 210, 280 },
-        { 2120, GROUND_Y + PLAYER_HEIGHT - 320, 240, 320 }
+        { 510,  groundBottom - 415, 360, 450 },
+        { 1140, groundBottom - 475, 420, 510 },
+        { 1510, groundBottom - 375, 320, 410 },
+        { 2040, groundBottom - 445, 390, 480 }
     };
 
+    game.blockRects = {
+        { 1520, groundBottom - 64,  64, 64 },
+        { 1584, groundBottom - 64,  64, 64 },
+        { 1584, groundBottom - 128, 64, 64 }
+    };
+
+    game.platforms = {
+        { 460,  430, 2 },
+        { 980,  370, 3 },
+        { 1280, 310, 2 },
+        { 1700, 390, 3 }
+    };
+
+    game.solidRects.clear();
+    for (const SDL_Rect& b : game.blockRects) {
+        game.solidRects.push_back(b);
+    }
+    const int segW = 64;
+    const int segH = 36;
+    for (const Platform& p : game.platforms) {
+        int totalW = segW * (p.middleSegments + 2);
+        game.solidRects.push_back({ p.x, p.y, totalW, segH });
+    }
+
     game.stars.clear();
-    game.stars.emplace_back(460, GROUND_Y - 20);
-    game.stars.emplace_back(720, GROUND_Y - 110);
-    game.stars.emplace_back(950, GROUND_Y - 20);
-    game.stars.emplace_back(1120, GROUND_Y - 120);
-    game.stars.emplace_back(1380, GROUND_Y - 105);
-    game.stars.emplace_back(1680, GROUND_Y - 20);
-    game.stars.emplace_back(1980, GROUND_Y - 115);
-    game.stars.emplace_back(2250, GROUND_Y - 40);
+    game.stars.emplace_back(380, groundBottom - 95);
+    game.stars.emplace_back(520, 375);
+    game.stars.emplace_back(610, 375);
+    game.stars.emplace_back(830, 345);
+    game.stars.emplace_back(1060, 315);
+    game.stars.emplace_back(1160, 315);
+    game.stars.emplace_back(1360, 255);
+    game.stars.emplace_back(1598, groundBottom - 180);
+    game.stars.emplace_back(1780, 335);
+    game.stars.emplace_back(1880, 335);
+    game.stars.emplace_back(2240, groundBottom - 90);
     game.starCount = 0;
 
     InitPlayer(game.player, game.renderer);
@@ -55,6 +90,8 @@ bool InitGame(Game& game) {
     game.running = true;
     game.isDying = false;
     game.deathStartTime = 0;
+    game.isWinning = false;
+    game.winStartTime = 0;
     return true;
 }
 
@@ -79,11 +116,15 @@ static MenuAction RunLevel(Game& game) {
             }
         }
 
-        if (game.player.hp <= 0 && !game.isDying) {
+        if (game.player.hp <= 0 && !game.isDying && !game.isWinning) {
             game.isDying = true;
             game.deathStartTime = SDL_GetTicks();
-            game.player.destRect.y = GROUND_Y;
             game.player.invulnTimer = 0;
+        }
+
+        if (!game.isDying && !game.isWinning && game.starCount >= static_cast<int>(game.stars.size())) {
+            game.isWinning = true;
+            game.winStartTime = SDL_GetTicks();
         }
 
         if (game.isDying) {
@@ -92,12 +133,16 @@ static MenuAction RunLevel(Game& game) {
             }
         }
         else {
+            if (game.isWinning && SDL_GetTicks() - game.winStartTime >= 2000) {
+                return ShowWinMenu(game);
+            }
+
             for (Star& star : game.stars) {
                 star.Update();
             }
 
             const Uint8* state = SDL_GetKeyboardState(NULL);
-            UpdatePlayer(game.player, state, game.ladderRect);
+            UpdatePlayer(game.player, state, game.ladderRect, game.solidRects);
             UpdateEnemies(game.enemies, game.player);
 
             for (Star& star : game.stars) {
@@ -137,10 +182,42 @@ static MenuAction RunLevel(Game& game) {
         }
 
         if (game.treeTexture != nullptr) {
-            for (const SDL_Rect& tree : game.treeRects) {
-                SDL_Rect renderTree = tree;
+            for (size_t i = 0; i < game.treeRects.size(); i++) {
+                SDL_Rect renderTree = game.treeRects[i];
                 renderTree.x -= game.camera.x;
-                SDL_RenderCopy(game.renderer, game.treeTexture, nullptr, &renderTree);
+                SDL_RendererFlip treeFlip = (i % 2 == 1) ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+                SDL_RenderCopyEx(game.renderer, game.treeTexture, nullptr, &renderTree, 0.0, NULL, treeFlip);
+            }
+        }
+
+        if (game.ladderTexture != nullptr) {
+            SDL_Rect renderLadder = game.ladderRect;
+            renderLadder.x -= game.camera.x;
+            SDL_RenderCopy(game.renderer, game.ladderTexture, nullptr, &renderLadder);
+        }
+
+        if (game.blockTexture != nullptr) {
+            for (const SDL_Rect& b : game.blockRects) {
+                SDL_Rect dstBlock = b;
+                dstBlock.x -= game.camera.x;
+                SDL_RenderCopy(game.renderer, game.blockTexture, nullptr, &dstBlock);
+            }
+        }
+
+        if (game.leftPlatTexture != nullptr && game.midPlatTexture != nullptr && game.rightPlatTexture != nullptr) {
+            const int segW = 64;
+            const int segH = 36;
+            for (const Platform& p : game.platforms) {
+                SDL_Rect dstLeft = { p.x - game.camera.x, p.y, segW, segH };
+                SDL_RenderCopy(game.renderer, game.leftPlatTexture, nullptr, &dstLeft);
+
+                for (int m = 0; m < p.middleSegments; m++) {
+                    SDL_Rect dstMid = { p.x + segW * (m + 1) - game.camera.x, p.y, segW, segH };
+                    SDL_RenderCopy(game.renderer, game.midPlatTexture, nullptr, &dstMid);
+                }
+
+                SDL_Rect dstRight = { p.x + segW * (p.middleSegments + 1) - game.camera.x, p.y, segW, segH };
+                SDL_RenderCopy(game.renderer, game.rightPlatTexture, nullptr, &dstRight);
             }
         }
 
@@ -176,7 +253,6 @@ static MenuAction RunLevel(Game& game) {
                 SDL_Rect dstCarrot = { 14 + i * 46, 12, 58, 58 };
                 SDL_RenderCopy(game.renderer, game.carrotTexture, &srcCarrot, &dstCarrot);
             }
-
         }
 
         if (game.starTexture != nullptr) {
@@ -197,7 +273,7 @@ static MenuAction RunLevel(Game& game) {
             SDL_Rect dstStar = { SCREEN_WIDTH - 160, 22, 50, 50 };
             SDL_RenderCopy(game.renderer, game.starTexture, &srcStar, &dstStar);
 
-            std::wstring score = L"×" + std::to_wstring(game.starCount);
+            std::wstring score = L"x" + std::to_wstring(game.starCount);
             DrawText(game.renderer, score.c_str(), SCREEN_WIDTH - 65, 47, 80, 5);
         }
 
@@ -249,6 +325,11 @@ void CleanupGame(Game& game) {
     if (game.hurtTexture != nullptr) SDL_DestroyTexture(game.hurtTexture);
     if (game.houseTexture != nullptr) SDL_DestroyTexture(game.houseTexture);
     if (game.treeTexture != nullptr) SDL_DestroyTexture(game.treeTexture);
+    if (game.ladderTexture != nullptr) SDL_DestroyTexture(game.ladderTexture);
+    if (game.leftPlatTexture != nullptr) SDL_DestroyTexture(game.leftPlatTexture);
+    if (game.midPlatTexture != nullptr) SDL_DestroyTexture(game.midPlatTexture);
+    if (game.rightPlatTexture != nullptr) SDL_DestroyTexture(game.rightPlatTexture);
+    if (game.blockTexture != nullptr) SDL_DestroyTexture(game.blockTexture);
     DestroyPlayer(game.player);
     if (game.bgTexture != nullptr) SDL_DestroyTexture(game.bgTexture);
     if (game.renderer != nullptr) SDL_DestroyRenderer(game.renderer);

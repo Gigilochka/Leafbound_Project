@@ -1,6 +1,7 @@
 #pragma once
 #include <SDL.h>
 #include <SDL_image.h>
+#include <vector>
 #include "Constants.h"
 
 struct Player {
@@ -31,10 +32,9 @@ struct Player {
 
     int hp = 3;
     int invulnTimer = 0;
-
 };
 
 void InitPlayer(Player& player, SDL_Renderer* renderer);
-void UpdatePlayer(Player& player, const Uint8* state, const SDL_Rect& ladderRect);
+void UpdatePlayer(Player& player, const Uint8* state, const SDL_Rect& ladderRect, const std::vector<SDL_Rect>& solids);
 void RenderPlayer(const Player& player, SDL_Renderer* renderer, const SDL_Rect& camera);
 void DestroyPlayer(Player& player);
