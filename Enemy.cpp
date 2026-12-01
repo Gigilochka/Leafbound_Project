@@ -5,12 +5,13 @@ void InitEnemies(std::vector<Enemy>& enemies, SDL_Texture*& slugTex, SDL_Texture
     slugTex = IMG_LoadTexture(renderer, "assets/slug.png");
     beeTex = IMG_LoadTexture(renderer, "assets/bee.png");
 
-    int spawns[][3] = {
-        { 650,  150, 1 }
-
+    int slugSpawns[][3] = {
+        { 720,  140, 1 },
+        { 1380, 170, 2 },
+        { 1980, 150, 2 }
     };
 
-    for (auto& s : spawns) {
+    for (auto& s : slugSpawns) {
         Enemy e;
         e.startX = s[0];
         e.destRect.x = s[0];
@@ -19,14 +20,21 @@ void InitEnemies(std::vector<Enemy>& enemies, SDL_Texture*& slugTex, SDL_Texture
         enemies.push_back(e);
     }
 
-    Enemy bee;
-    bee.type = EnemyType::Bee;
-    bee.startX = 900;
-    bee.startY = GROUND_Y - 60;
-    bee.destRect = { bee.startX, bee.startY, 104, 88 };
-    bee.patrolRange = 220;
-    bee.speed = 3;
-    enemies.push_back(bee);
+    int beeSpawns[][4] = {
+        { 1050, GROUND_Y - 65, 180, 2 },
+        { 1720, GROUND_Y - 85, 200, 3 }
+    };
+
+    for (auto& b : beeSpawns) {
+        Enemy bee;
+        bee.type = EnemyType::Bee;
+        bee.startX = b[0];
+        bee.startY = b[1];
+        bee.destRect = { bee.startX, bee.startY, 98, 86 };
+        bee.patrolRange = b[2];
+        bee.speed = b[3];
+        enemies.push_back(bee);
+    }
 }
 
 void UpdateEnemies(std::vector<Enemy>& enemies, Player& player) {
@@ -42,21 +50,17 @@ void UpdateEnemies(std::vector<Enemy>& enemies, Player& player) {
             e.destRect.y = e.startY + static_cast<int>(std::sin(e.wavePhase) * 18.0f);
         }
 
-        if (player.hp > 0 && SDL_HasIntersection(&player.destRect, &e.destRect)) {
+        if (player.invulnTimer == 0 && SDL_HasIntersection(&player.destRect, &e.destRect)) {
             int playerBottom = player.destRect.y + player.destRect.h;
             if (player.velocityY > 0 && playerBottom <= e.destRect.y + e.destRect.h / 2 + 12) {
                 e.alive = false;
                 player.velocityY = JUMP_FORCE * 0.8f;
                 player.canDoubleJump = true;
             }
-            else if (player.invulnTimer == 0) {
+            else {
                 player.hp--;
                 player.invulnTimer = 90;
                 player.velocityY = -6.0f;
-                if (player.hp <= 0) {
-                    player.destRect = { PLAYER_START_X, PLAYER_START_Y, PLAYER_WIDTH, PLAYER_HEIGHT };
-                    player.hp = 3;
-                }
             }
         }
     }
@@ -87,4 +91,3 @@ void RenderEnemies(const std::vector<Enemy>& enemies, SDL_Texture* slugTex, SDL_
         SDL_RenderCopyEx(renderer, tex, &srcRect, &dst, 0.0, NULL, flip);
     }
 }
-

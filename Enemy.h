@@ -11,7 +11,7 @@ enum class EnemyType {
 
 struct Enemy {
     EnemyType type = EnemyType::Slug;
-    SDL_Rect destRect = { 0, GROUND_Y + PLAYER_HEIGHT - 64, 84, 64 };
+    SDL_Rect destRect = { 0, GROUND_Y + PLAYER_HEIGHT - 84, 104, 94 };
     int startX = 0;
     int startY = 0;
     int patrolRange = 150;
