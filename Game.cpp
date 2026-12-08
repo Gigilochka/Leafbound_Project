@@ -40,23 +40,53 @@ bool InitGame(Game& game) {
     int groundBottom = GROUND_Y + PLAYER_HEIGHT;
 
     game.treeRects = {
+        // Первая половина уровня (0 - 2400)
         { 510,  groundBottom - 415, 360, 450 },
         { 1140, groundBottom - 475, 420, 510 },
         { 1510, groundBottom - 375, 320, 410 },
-        { 2040, groundBottom - 445, 390, 480 }
+        { 2040, groundBottom - 445, 390, 480 },
+
+        // Вторая половина уровня (2400 - 4800)
+        { 2560, groundBottom - 430, 380, 465 },
+        { 3120, groundBottom - 480, 430, 515 },
+        { 3680, groundBottom - 390, 340, 425 },
+        { 4250, groundBottom - 455, 400, 490 }
     };
 
     game.blockRects = {
+        // Старая лесенка (район 1520)
         { 1520, groundBottom - 64,  64, 64 },
         { 1584, groundBottom - 64,  64, 64 },
-        { 1584, groundBottom - 128, 64, 64 }
+        { 1584, groundBottom - 128, 64, 64 },
+
+        // Новая пирамида из блоков (район 2650)
+        { 2650, groundBottom - 64,  64, 64 },
+        { 2714, groundBottom - 64,  64, 64 },
+        { 2714, groundBottom - 128, 64, 64 },
+        { 2778, groundBottom - 64,  64, 64 },
+
+        // Новая высокая стена-ступеньки перед финалом (район 3950)
+        { 3950, groundBottom - 64,  64, 64 },
+        { 4014, groundBottom - 64,  64, 64 },
+        { 4014, groundBottom - 128, 64, 64 },
+        { 4078, groundBottom - 64,  64, 64 },
+        { 4078, groundBottom - 128, 64, 64 },
+        { 4078, groundBottom - 192, 64, 64 }
     };
 
     game.platforms = {
+        // Первая половина уровня
         { 460,  430, 2 },
         { 980,  370, 3 },
         { 1280, 310, 2 },
-        { 1700, 390, 3 }
+        { 1700, 390, 3 },
+
+        // Вторая половина уровня (каскад платформ)
+        { 2350, 410, 2 },
+        { 2880, 360, 3 },
+        { 3250, 290, 2 },
+        { 3580, 370, 3 },
+        { 4220, 340, 3 }
     };
 
     game.solidRects.clear();
@@ -71,6 +101,7 @@ bool InitGame(Game& game) {
     }
 
     game.stars.clear();
+    // Первая половина
     game.stars.emplace_back(380, groundBottom - 95);
     game.stars.emplace_back(520, 375);
     game.stars.emplace_back(610, 375);
@@ -82,6 +113,19 @@ bool InitGame(Game& game) {
     game.stars.emplace_back(1780, 335);
     game.stars.emplace_back(1880, 335);
     game.stars.emplace_back(2240, groundBottom - 90);
+
+    // Вторая половина
+    game.stars.emplace_back(2420, 355);
+    game.stars.emplace_back(2728, groundBottom - 180);
+    game.stars.emplace_back(2960, 305);
+    game.stars.emplace_back(3060, 305);
+    game.stars.emplace_back(3330, 235);
+    game.stars.emplace_back(3660, 315);
+    game.stars.emplace_back(3760, 315);
+    game.stars.emplace_back(4092, groundBottom - 245);
+    game.stars.emplace_back(4310, 285);
+    game.stars.emplace_back(4410, 285);
+    game.stars.emplace_back(4650, groundBottom - 90); // финальная звезда в конце уровня
     game.starCount = 0;
 
     InitPlayer(game.player, game.renderer);
@@ -169,7 +213,8 @@ static MenuAction RunLevel(Game& game) {
         SDL_SetRenderDrawColor(game.renderer, 240, 230, 140, 255);
         SDL_RenderClear(game.renderer);
 
-        for (int i = 0; i < 3; i++) {
+        int bgSegments = (LEVEL_WIDTH / SCREEN_WIDTH) + 1;
+        for (int i = 0; i < bgSegments; i++) {
             SDL_Rect bgRect = { i * SCREEN_WIDTH - game.camera.x, 0, SCREEN_WIDTH, SCREEN_HEIGHT };
             SDL_RendererFlip bgFlip = (i % 2 == 1) ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
             SDL_RenderCopyEx(game.renderer, game.bgTexture, nullptr, &bgRect, 0.0, NULL, bgFlip);

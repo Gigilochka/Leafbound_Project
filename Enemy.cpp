@@ -8,7 +8,11 @@ void InitEnemies(std::vector<Enemy>& enemies, SDL_Texture*& slugTex, SDL_Texture
     int slugSpawns[][3] = {
         { 720,  140, 1 },
         { 1380, 170, 2 },
-        { 1980, 150, 2 }
+        { 1980, 150, 2 },
+        { 2480, 120, 2 },
+        { 3150, 220, 2 },
+        { 3720, 160, 2 },
+        { 4420, 200, 3 }
     };
 
     for (auto& s : slugSpawns) {
@@ -21,8 +25,11 @@ void InitEnemies(std::vector<Enemy>& enemies, SDL_Texture*& slugTex, SDL_Texture
     }
 
     int beeSpawns[][4] = {
-        { 1050, GROUND_Y - 65, 180, 2 },
-        { 1720, GROUND_Y - 85, 200, 3 }
+        { 1050, GROUND_Y - 65,  180, 2 },
+        { 1720, GROUND_Y - 85,  200, 3 },
+        { 2680, GROUND_Y - 140, 240, 3 },
+        { 3450, GROUND_Y - 95,  220, 3 },
+        { 4250, GROUND_Y - 160, 260, 4 }
     };
 
     for (auto& b : beeSpawns) {
